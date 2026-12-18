@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Kanan Solar Pro V3.1 Test",
-  "short_name": "Solar V3.1 Test",
+  "name": "Kanan Solar Pro V3.1",
+  "short_name": "Solar Pro V3.1",
   "description": "حاسبة الطاقة الشمسية | Solar energy planning calculator",
   "lang": "ar",
   "start_url": "./index.html",

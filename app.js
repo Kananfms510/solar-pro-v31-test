@@ -232,12 +232,30 @@ function buildPaperReport(r){
  ]));
 
 }
+// Android may fire beforeprint multiple times while generating or saving a PDF.
+ // Reuse the same report DOM when inputs have not changed.
+let paperSignature=null;
+function preparePaperReport(){
+ const ok=valid(),s=ok?readSettings():null;
+ const signature=JSON.stringify(ok?{lang,name:$("projectName").value.trim(),date:new Date().toDateString(),devices,settings:s}:{lang,invalid:true});
+ if(signature!==paperSignature){
+  buildPaperReport(ok?SolarCalc.calculate(devices,s):null);
+  paperSignature=signature;
+ }
+ return ok;
+}
 async function printReport(){
- const r=renderResults();if(!r)return;buildPaperReport(r);
- if(!paperLogo.complete||!paperLogo.naturalWidth){try{await paperLogo.decode()}catch{paperLogo.hidden=true}}
+ if(!preparePaperReport()){renderResults();return}
+ if(!paperLogo.complete||!paperLogo.naturalWidth){
+  let timeout;
+  try{
+   if(typeof paperLogo.decode==="function")await Promise.race([paperLogo.decode(),new Promise(r=>timeout=setTimeout(r,750))]);
+  }catch{}finally{clearTimeout(timeout)}
+  paperLogo.hidden=!paperLogo.naturalWidth;
+ }
  window.print();
 }
-window.addEventListener("beforeprint",()=>buildPaperReport(renderResults()));
+window.addEventListener("beforeprint",preparePaperReport);
 document.addEventListener("DOMContentLoaded",()=>{
  try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");lang=p.lang==="en"?"en":"ar";dark=Boolean(p.dark)}catch{}
  document.body.classList.toggle("dark",dark);
