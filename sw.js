@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="kanan-v31-sandbox-cache-3";
+const CACHE="kanan-v31-sandbox-cache-4";
 const ASSETS=["./index.html","./style.css","./calculator.js","./app.js","./manifest.json","./privacy.html","./icon-192.png","./icon-512.png","./cover-v31.png","./project-backup.js"];
 const urls=ASSETS.map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>event.waitUntil((async()=>{

@@ -169,7 +169,7 @@ function paperTable(headers,rows){
  const table=paperElement("table"),head=paperElement("thead"),hr=paperElement("tr"),body=paperElement("tbody");
  for(const h of headers){const th=paperElement("th",h);th.scope="col";hr.append(th)}
  head.append(hr);
- for(const row of rows){const trEl=paperElement("tr");for(const val of row)trEl.append(paperElement("td",val));body.append(trEl)}
+ for(const row of rows){const trEl=paperElement("tr");for(const val of row){const td=paperElement("td",val);if(/^[+−-]?\d/.test(String(val))){td.dir="ltr";td.className="paper-numeric"}trEl.append(td)}body.append(trEl)}
  table.append(head,body);return table;
 }
 function paperPair(heading,rows){
@@ -215,6 +215,7 @@ function buildPaperReport(r){
   [tr("المعيار المحدد (وصفي)","Selected standard (descriptive)"),s.voltage+" V / "+s.frequency+" Hz"]
  ];
  const grid=paperElement("div",undefined,"paper-grid");grid.append(paperPair(tr("نتائج نظرية أولية","Preliminary theoretical results"),results),paperPair(tr("افتراضات الحساب","Calculation assumptions"),assumptions));report.append(grid);
+ report.append(paperElement("p",tr("للتخطيط والتعلم فقط. النتائج ليست مواصفات معدات أو ضماناً لتغطية الأحمال. تعتمد على افتراضات الموقع والموسم والاستخدام. لا تعتمد عليها للشراء أو التركيب؛ يجب مراجعة مختص مؤهل. سيناريو التكلفة يستبعد الرسوم والصيانة والتمويل وتوقيت الاستهلاك.","For planning and learning only. Results are not equipment specifications or a load-coverage guarantee. They depend on site, season and use assumptions. Do not use them for purchasing or installation; consult a qualified professional. The cost scenario excludes fees, maintenance, financing and timing."),"paper-note"));
  const c= countries.find(x=>x[0]===s.country),country=c?c[lang==="ar"?1:2]:s.country;
  report.append(paperPair(tr("سيناريو التكلفة","Cost scenario"),[
   [tr("الدولة / العملة","Country / currency"),country+" / "+s.currency],
@@ -224,7 +225,7 @@ function buildPaperReport(r){
   [tr("الحد النظري للتوفير السنوي","Theoretical annual savings ceiling"),unit(r.savings,s.currency)],
   [tr("الاسترداد النظري المبسط","Simplified theoretical payback"),unit(r.payback,tr("سنة","years"))]
  ]));
- report.append(paperElement("p",tr("للتخطيط والتعلم فقط. النتائج ليست مواصفات معدات أو ضماناً لتغطية الأحمال. تعتمد على افتراضات الموقع والموسم والاستخدام. لا تعتمد عليها للشراء أو التركيب؛ يجب مراجعة مختص مؤهل. سيناريو التكلفة يستبعد الرسوم والصيانة والتمويل وتوقيت الاستهلاك.","For planning and learning only. Results are not equipment specifications or a load-coverage guarantee. They depend on site, season and use assumptions. Do not use them for purchasing or installation; consult a qualified professional. The cost scenario excludes fees, maintenance, financing and timing."),"paper-note"));
+
 }
 function printReport(){const r=renderResults();if(!r)return;buildPaperReport(r);window.print()}
 window.addEventListener("beforeprint",()=>buildPaperReport(renderResults()));
