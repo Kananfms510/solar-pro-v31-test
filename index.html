@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b26">
+<title>Kanan Solar Pro V3.1 Test</title>
+<link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css">
+<script src="./calculator.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./icon-192.png" alt="" width="64" height="64"><div><h1>Kanan Solar Pro</h1><p data-ar="حاسبة الطاقة الشمسية" data-en="Solar energy calculator">حاسبة الطاقة الشمسية</p></div></div>
+  <div class="toolbar"><button id="languageButton" type="button">English</button><button id="themeButton" type="button" aria-pressed="false" aria-label="Toggle theme">☾ <span data-ar="المظهر" data-en="Theme">المظهر</span></button></div>
+</header>
+<main>
+<p class="notice" data-ar="نسخة اختبار V3.1 — بيانات المشاريع التجريبية تُحفظ بمفاتيح منفصلة. استخدم بيانات وهمية فقط." data-en="V3.1 test edition — test projects use separate storage keys. Use sample data only.">نسخة اختبار V3.1 — بيانات المشاريع التجريبية تُحفظ بمفاتيح منفصلة. استخدم بيانات وهمية فقط.</p>
+<nav aria-label="Sections" class="navigation">
+<button data-target="dashboardPage" data-ar="الرئيسية" data-en="Overview">الرئيسية</button>
+<button data-target="devicesPage" data-ar="الأجهزة" data-en="Appliances">الأجهزة</button>
+<button data-target="solarPage" data-ar="المنظومة الشمسية" data-en="Solar system">المنظومة الشمسية</button>
+<button data-target="costPage" data-ar="التكاليف" data-en="Costs">التكاليف</button>
+<button data-target="projectsPage" data-ar="المشاريع" data-en="Projects">المشاريع</button>
+</nav>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="dashboardPage" data-page>
+  <div class="hero">
+    <div class="hero-top"><span data-ar="الاستهلاك اليومي" data-en="Daily consumption">الاستهلاك اليومي</span><span class="tag">V3.1 Test</span></div>
+    <output id="daily" class="hero-value">—</output>
+    <div class="grid metrics">
+       <div><span data-ar="شهري (30 يوماً)" data-en="Monthly (30 days)">شهري</span><output id="monthly">—</output></div>
+       <div><span data-ar="سنوي (365 يوماً)" data-en="Annual (365 days)">سنوي</span><output id="yearly">—</output></div>
+       <div><span data-ar="إجمالي قدرة الأجهزة" data-en="Connected load">الأحمال</span><output id="connectedLoad">—</output></div>
+       <div><span data-ar="عدد الأجهزة" data-en="Appliance quantity">عدد الأجهزة</span><output id="deviceCount">—</output></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-ar="التقديرات الأولية للمنظومة" data-en="Preliminary system estimates">التقديرات الأولية للمنظومة</h2>
+    <div class="grid overview">
+      <div class="metric"><span class="symbol">☀</span><span data-ar="عدد الألواح النظري" data-en="Theoretical panel count">عدد الألواح النظري</span><output id="dashPanels">—</output></div>
+      <div class="metric"><span class="symbol">▣</span><span data-ar="طاقة التخزين الاسمية النظرية" data-en="Theoretical nominal storage">التخزين</span><output id="dashBattery">—</output></div>
+      <div class="metric"><span class="symbol">ϟ</span><span data-ar="قدرة حمل الانفرتر المرجعية" data-en="Reference inverter load">قدرة حمل الانفرتر</span><output id="dashInverter">—</output></div>
+    </div>
+    <p class="muted" data-ar="دراسة طاقة مبسطة وليست تحديداً لمعدات صالحة للتركيب." data-en="Simplified energy study, not an equipment specification.">دراسة طاقة مبسطة وليست تحديداً لمعدات صالحة للتركيب.</p>
+    <button class="primary" data-jump="solarPage" data-ar="تعديل افتراضات المنظومة" data-en="Edit system assumptions">تعديل افتراضات المنظومة</button>
+  </div>
+  <div class="card"><h2 data-ar="توزيع الاستهلاك" data-en="Consumption breakdown">توزيع الاستهلاك</h2><div id="chart"></div></div>
+  <div class="card">
+    <h2 data-ar="مقارنة الطاقة اليومية" data-en="Daily energy comparison">مقارنة الطاقة اليومية</h2>
+    <div class="grid"><div class="metric"><span data-ar="الإنتاج المتوقع" data-en="Expected production">الإنتاج المتوقع</span><output id="production">—</output></div><div class="metric"><span data-ar="نسبة الطاقة اليومية" data-en="Daily energy ratio">نسبة الطاقة اليومية</span><output id="coverage">—</output></div><div class="metric"><span data-ar="الفائض أو العجز" data-en="Surplus or deficit">الفائض أو العجز</span><output id="balance">—</output></div></div>
+    <p class="muted" data-ar="مقارنة مجاميع الطاقة فقط؛ ليست ضماناً لتغطية الأحمال وقت تشغيلها." data-en="Compares energy totals only; it does not guarantee time-of-use load coverage.">مقارنة مجاميع الطاقة فقط.</p>
+  </div>
+  <div class="actions"><button class="primary" data-jump="devicesPage" data-ar="إضافة الأجهزة" data-en="Add appliances">إضافة الأجهزة</button><button id="printReport" data-ar="طباعة / حفظ PDF" data-en="Print / Save PDF">طباعة / حفظ PDF</button></div>
+</section>
+
+<section id="devicesPage" data-page hidden>
+ <div class="card"><h2 data-ar="مكتبة الأجهزة" data-en="Appliance library">مكتبة الأجهزة</h2>
+ <label for="deviceLibrary" data-ar="اختر الجهاز" data-en="Choose appliance">اختر الجهاز</label><select id="deviceLibrary"></select>
+ <div class="actions"><button class="primary" id="addLibrary" data-ar="إضافة من المكتبة" data-en="Add from library">إضافة من المكتبة</button><button id="addCustom" data-ar="+ جهاز مخصص" data-en="+ Custom appliance">+ جهاز مخصص</button></div>
+ <p class="muted" data-ar="القيم في المكتبة أمثلة فقط. استخدم القدرة وساعات التشغيل الفعلية. للأجهزة الدورية أدخل متوسط ساعات تشغيلها الفعلية." data-en="Library values are examples only. Use actual appliance wattage and operating hours; for cycling appliances use equivalent running hours.">القيم في المكتبة أمثلة فقط.</p>
+ </div>
+ <div class="card"><h2 data-ar="الأجهزة الكهربائية" data-en="Electrical appliances">الأجهزة الكهربائية</h2><div id="devices"></div><button id="sampleDevices" data-ar="تحميل مثال للتجربة" data-en="Load sample appliances">تحميل مثال للتجربة</button></div>
+ <button class="primary wide" data-jump="dashboardPage" data-ar="عرض النتائج" data-en="View results">عرض النتائج</button>
+</section>
+<section id="solarPage" data-page hidden>
+ <div class="card">
+  <h2 data-ar="افتراضات الإنتاج الشمسي" data-en="Solar production assumptions">افتراضات الإنتاج الشمسي</h2>
+  <div class="fields">
+   <label><span data-ar="ساعات الشمس المكافئة يومياً" data-en="Peak sun hours per day">ساعات الشمس المكافئة يومياً</span><input id="sunHours" type="number" min="0" max="24" step="any" value="5"></label>
+   <label><span data-ar="معامل الإنتاج الكلي %" data-en="Overall performance factor %">معامل الإنتاج الكلي %</span><input id="efficiency" type="number" min="1" max="100" step="any" value="75"></label>
+   <label><span data-ar="قدرة اللوح الافتراضية W" data-en="Hypothetical panel wattage W">قدرة اللوح الافتراضية W</span><input id="panelWatts" type="number" min="1" max="10000" step="any" value="550"></label>
+   <label><span data-ar="قدرة مصفوفة للمقارنة kWp" data-en="Comparison array size kWp">قدرة مصفوفة للمقارنة kWp</span><input id="solarCapacity" type="number" min="0" max="100000" step="any" value="1"></label>
+  </div>
+  <p class="muted" data-ar="أدخل ساعات الشمس المكافئة المناسبة للموقع والموسم؛ القيمة الابتدائية افتراضية وليست بيانات طقس محلية." data-en="Enter peak sun hours for the location and season. The initial value is hypothetical, not local weather data.">القيمة الابتدائية افتراضية.</p>
+  <div class="grid"><div class="metric"><span data-ar="القدرة الشمسية النظرية" data-en="Theoretical PV capacity">القدرة الشمسية النظرية</span><output id="solarRequired">—</output></div><div class="metric"><span data-ar="عدد الألواح النظري" data-en="Theoretical module count">عدد الألواح</span><output id="panelCount">—</output></div><div class="metric"><span data-ar="قدرة المصفوفة المحسوبة" data-en="Rounded array capacity">قدرة المصفوفة</span><output id="roundedPV">—</output></div></div>
+ </div>
+ <div class="card">
+  <h2 data-ar="افتراضات الطاقة الاحتياطية" data-en="Backup energy assumptions">افتراضات الطاقة الاحتياطية</h2>
+  <div class="fields">
+    <label><span data-ar="أيام الاحتياطي" data-en="Backup days">أيام الاحتياطي</span><input id="backupDays" type="number" min="0" max="365" step="any" value="1"></label>
+    <label><span data-ar="نسبة الاستهلاك المطلوب تخزينه %" data-en="Share of daily use to back up %">نسبة الاستهلاك المطلوب تخزينه %</span><input id="backupShare" type="number" min="0" max="100" step="any" value="100"></label>
+    <label><span data-ar="نسبة الطاقة الاسمية المتاحة %" data-en="Assumed usable storage fraction %">نسبة الطاقة الاسمية المتاحة %</span><input id="usablePercent" type="number" min="1" max="100" step="any" value="80"></label>
+    <label><span data-ar="كفاءة توصيل الطاقة %" data-en="Assumed delivery efficiency %">كفاءة توصيل الطاقة %</span><input id="deliveryEff" type="number" min="1" max="100" step="any" value="90"></label>
+  </div>
+  <div class="grid"><div class="metric"><span data-ar="الطاقة الاحتياطية المطلوبة" data-en="Backup energy demand">الطاقة الاحتياطية</span><output id="backupEnergy">—</output></div><div class="metric"><span data-ar="التخزين الاسمي النظري" data-en="Theoretical nominal storage">التخزين الاسمي النظري</span><output id="batteryCapacity">—</output></div></div>
+ </div>
+ <div class="card">
+  <h2 data-ar="الأحمال والمعيار الكهربائي" data-en="Load & electrical standard">الأحمال والمعيار الكهربائي</h2>
+  <div class="fields">
+   <label><span data-ar="فولتية AC الاسمية" data-en="Nominal AC voltage">فولتية AC</span><select id="voltage"><option>110</option><option>120</option><option>220</option><option selected>230</option><option>240</option></select></label>
+   <label><span data-ar="التردد Hz" data-en="Frequency Hz">التردد Hz</span><select id="frequency"><option selected>50</option><option>60</option></select></label>
+   <label><span data-ar="هامش الحمل الافتراضي %" data-en="Hypothetical load margin %">هامش الحمل الافتراضي %</span><input id="loadMargin" type="number" min="0" max="200" step="any" value="25"></label>
+  </div>
+  <div class="grid"><div class="metric"><span data-ar="مرجع الحمل مع الهامش" data-en="Load reference with margin">مرجع الحمل مع الهامش</span><output id="inverterReference">—</output></div><div class="metric"><span data-ar="المعيار المحدد" data-en="Selected standard">المعيار المحدد</span><output id="acStandard">—</output></div></div>
+  <p class="muted" data-ar="تغيير الفولتية لا يغيّر استهلاك جهاز معروف القدرة. التقدير يفترض تشغيل جميع الأجهزة معاً ولا يتحقق من تيار البدء أو القدرة الظاهرية أو توافق الأجهزة." data-en="Voltage selection does not change the energy of a known-wattage appliance. This assumes all appliances run simultaneously; surge, apparent power and equipment compatibility are not validated.">تغيير الفولتية لا يغيّر الاستهلاك.</p>
+ </div>
+ <div class="notice" data-ar="للتخطيط والتعلم فقط: لا تستخدم النتائج لاختيار أو شراء معدات أو للتركيب والتوصيل الكهربائي. الأداء الفعلي يعتمد على ظروف الموقع والموسم ومواصفات الأجهزة. يجب أن يراجع مختص كهربائي مؤهل الأحمال اللحظية والقدرة الظاهرية والتوافق والحماية قبل أي قرار فعلي." data-en="For planning and learning only: do not use these results to select, purchase, install or connect electrical equipment. Actual performance depends on location, season and equipment specifications. A qualified electrical professional must verify transient loads, apparent power, compatibility and protection before real-world decisions.">للتخطيط والتعلم فقط.</div>
+</section>
+<section id="costPage" data-page hidden>
+ <div class="card"><h2 data-ar="الدولة والعملة والتكاليف" data-en="Country, currency & costs">الدولة والعملة والتكاليف</h2>
+ <div class="fields">
+  <label><span data-ar="الدولة" data-en="Country">الدولة</span><select id="country"></select></label>
+  <label><span data-ar="العملة" data-en="Currency">العملة</span><select id="currency"></select></label>
+  <label><span data-ar="سعر الطاقة لكل kWh" data-en="Energy price per kWh">سعر الطاقة لكل kWh</span><input id="tariff" type="number" min="0" max="1000000000" step="any" value="0.15"></label>
+  <label><span data-ar="تكلفة المشروع المدخلة" data-en="Entered project cost">تكلفة المشروع المدخلة</span><input id="projectCost" type="number" min="0" max="1000000000000" step="any" value="0"></label>
+ </div>
+ <p class="muted" data-ar="أدخل الأسعار بالعملة المختارة؛ لا يوجد تحويل تلقائي للعملات ولا تسعير مباشر." data-en="Enter prices in the selected currency; no automatic currency conversion or live prices.">أدخل الأسعار بالعملة المختارة.</p></div>
+ <div class="card"><h2 data-ar="الدراسة الاقتصادية" data-en="Cost scenario">الدراسة الاقتصادية</h2><div class="grid">
+ <div class="metric"><span data-ar="تكلفة الكهرباء الشهرية" data-en="Monthly energy cost">تكلفة الكهرباء الشهرية</span><output id="monthlyCost">—</output></div><div class="metric"><span data-ar="تكلفة الكهرباء السنوية" data-en="Annual energy cost">تكلفة الكهرباء السنوية</span><output id="yearlyCost">—</output></div>
+ <div class="metric"><span data-ar="تكلفة المشروع" data-en="Project cost">تكلفة المشروع</span><output id="totalCost">—</output></div><div class="metric"><span data-ar="حد أعلى نظري للتوفير السنوي" data-en="Theoretical annual savings ceiling">حد أعلى نظري للتوفير السنوي</span><output id="savings">—</output></div>
+ <div class="metric"><span data-ar="استرداد نظري مبسط" data-en="Simplified theoretical payback">استرداد نظري مبسط</span><output id="payback">—</output></div>
+ </div><p class="muted" data-ar="سيناريو مبسط يفترض تعويض الاستهلاك بالطاقة المنتجة حتى حد الطاقة اليومية؛ لا يشمل الرسوم أو التمويل أو الصيانة أو توقيت الاستهلاك." data-en="Simplified scenario assumes generated energy offsets consumption up to daily totals; excludes fees, financing, maintenance and timing.">سيناريو مبسط.</p></div>
+</section>
+<section id="projectsPage" data-page hidden>
+ <div class="card"><h2 data-ar="حفظ مشروع" data-en="Save a project">حفظ مشروع</h2>
+ <label><span data-ar="اسم المشروع" data-en="Project name">اسم المشروع</span><input id="projectName" type="text" maxlength="100"></label>
+ <div class="actions"><button id="saveProject" class="primary" data-ar="حفظ المشروع" data-en="Save project">حفظ المشروع</button><button id="newProject" data-ar="مشروع جديد" data-en="New project">مشروع جديد</button></div>
+ <p class="muted" data-ar="يحفظ التطبيق المشاريع محلياً على نفس الجهاز. لا توجد مزامنة سحابية." data-en="Projects are stored locally on this device. There is no cloud sync.">المشاريع محفوظة محلياً.</p></div>
+ <div class="card"><h2 data-ar="المشاريع المحفوظة" data-en="Saved projects">المشاريع المحفوظة</h2><div id="projects"></div></div>
+</section>
+</main>
+<footer><a href="./privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy policy">سياسة الخصوصية</a><span>Kanan Solar Pro · V3.1 Test</span></footer>
+</body>
+</html>

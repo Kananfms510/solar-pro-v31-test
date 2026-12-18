@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Kanan Solar Pro V3.1 Test",
+  "short_name": "Solar V3.1 Test",
+  "description": "حاسبة الطاقة الشمسية | Solar energy planning calculator",
+  "lang": "ar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f1",
+  "theme_color": "#102b26",
+  "categories": [
+    "utilities",
+    "productivity",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
