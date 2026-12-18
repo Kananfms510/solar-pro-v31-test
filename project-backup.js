@@ -20,6 +20,29 @@ function cleanProjects(projects,opts){if(!Array.isArray(projects)||projects.leng
 function encode(projects,opts){const result=JSON.stringify({format:FORMAT,version:VERSION,createdAt:new Date().toISOString(),projects:cleanProjects(projects,opts)},null,2);if(new TextEncoder().encode(result).length>MAX_BYTES)fail();return result}
 function decode(raw,opts){if(typeof raw!=="string"||new TextEncoder().encode(raw).length>MAX_BYTES)fail();const p=JSON.parse(raw);if(!isObject(p)||p.format!==FORMAT||p.version!==VERSION)fail();return cleanProjects(p.projects,opts)}
 function merge(existing,incoming){if(!Array.isArray(existing)||!Array.isArray(incoming))fail();const ids=new Set(existing.map(p=>p?.id)),result=[...existing];let added=0,skipped=0;for(const p of incoming){if(ids.has(p.id)){skipped++;continue}ids.add(p.id);result.push(p);added++}if(result.length>MAX_PROJECTS)throw Error("Project limit");return {projects:result,added,skipped}}
-const api={encode,decode,merge,MAX_BYTES,MAX_PROJECTS,MAX_DEVICES};
+// Convert V3.0 saved data explicitly; never modify its original storage.
+function convertLegacy(raw, defaults, opts){
+ if(typeof raw!=="string"||new TextEncoder().encode(raw).length>MAX_BYTES)fail();
+ const original=JSON.parse(raw);
+ if(!Array.isArray(original)||original.length>MAX_PROJECTS)fail();
+ const oldNumbers=["sunHours","efficiency","solarCapacity","backupDays","tariff","projectCost"];
+ function numeric(v){
+  if(typeof v==="number"&&Number.isFinite(v))return v;
+  if(typeof v==="string"&&v.trim()!==""&&Number.isFinite(Number(v)))return Number(v);
+  fail();
+ }
+ const converted=original.map(p=>{
+  if(!isObject(p)||typeof p.id!=="string"||!p.id||!isObject(p.settings)||!Array.isArray(p.devices)||p.devices.length>MAX_DEVICES)fail();
+  const settings={...defaults,country:p.settings.country,currency:p.settings.currency};
+  for(const key of oldNumbers)settings[key]=numeric(p.settings[key]);
+  const devices=p.devices.map(d=>{
+   if(!isObject(d))fail();
+   return {name:d.name,libraryId:null,watts:numeric(d.watts),qty:numeric(d.qty),hours:numeric(d.hours)};
+  });
+  return {id:"v30-"+p.id,name:p.name,date:p.date,settings,devices,lang:p.lang,dark:p.dark};
+ });
+ return cleanProjects(converted,opts);
+}
+const api={encode,decode,merge,convertLegacy,MAX_BYTES,MAX_PROJECTS,MAX_DEVICES};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.SolarBackup=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -164,6 +164,27 @@ async function importProjects(file){
   backupStatus(tr("تم الاستيراد: ","Imported: ")+merged.added+tr(" · المكررة: "," · Duplicates skipped: ")+merged.skipped);
  }catch{backupStatus(tr("تعذر الاستيراد: ملف غير صالح أو مساحة غير كافية. لم تُمسح المشاريع.","Import failed: invalid file or insufficient space. Existing projects were not cleared."))}
 }
+// The old key is read only after an explicit user action. This test never writes it.
+function copyLegacyProjects(){
+ const status=message=>text("legacyStatus",message);
+ try{
+  const raw=localStorage.getItem("solar-pro-v3-projects");
+  if(raw===null){status(tr("لا توجد مشاريع V3.0 في هذا المتصفح. افتح النسخة القديمة على الجهاز والمتصفح نفسيهما أولاً.","No V3.0 projects in this browser. Open the older version on the same device and browser first."));return}
+  const incoming=SolarBackup.convertLegacy(raw,defaults,backupOptions());
+  const existing=getProjects();
+  // Validate both collections and the final backup before writing a new copy.
+  SolarBackup.encode(existing,backupOptions());
+  const merged=SolarBackup.merge(existing,incoming);
+  if(!merged.added){status(tr("لا توجد مشاريع قديمة جديدة. المكررة: ","No new legacy projects. Duplicates: ")+merged.skipped);return}
+  SolarBackup.encode(merged.projects,backupOptions());
+  if(!confirm(tr("نسخ "+merged.added+" مشروع/مشاريع من V3.0 إلى هذه النسخة؟ ستبقى الأصول كما هي. تستخدم الحقول الجديدة قيماً افتراضية راجعها بعد الفتح.","Copy "+merged.added+" project(s) from V3.0 into this version? Originals remain unchanged. Review default values for new fields after opening."))){status(tr("تم إلغاء النسخ.","Copy cancelled."));return}
+  // Abort rather than overwrite changes from another tab while awaiting confirmation.
+  if(JSON.stringify(getProjects())!==JSON.stringify(existing)){status(tr("تغيرت المشاريع في نافذة أخرى. أعد المحاولة.","Projects changed in another window. Please try again."));return}
+  localStorage.setItem(KEY,JSON.stringify(merged.projects));
+  renderProjects();
+  status(tr("تم نسخ: ","Copied: ")+merged.added+tr(" · المكررة: "," · Duplicates: ")+merged.skipped);
+ }catch{status(tr("لم تُنسخ المشاريع: توجد بيانات غير متوافقة أو مساحة غير كافية. لم تُحذف الأصول؛ احتفظ بها.","Copy failed: incompatible data or insufficient storage. Originals were not deleted; keep them."))}
+}
 // Preload one persistent print logo; do not recreate the image in beforeprint.
 const paperLogo=document.createElement("img");
 paperLogo.alt="";
@@ -273,6 +294,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  $("country").addEventListener("change",()=>{const c=countries.find(x=>x[0]===$("country").value);if(c)$("currency").value=c[3];renderResults()});
  $("saveProject").onclick=saveProject;$("newProject").onclick=resetProject;$("printReport").onclick=printReport;
  $("exportProjects").onclick=exportProjects;
+ $("copyLegacyProjects").onclick=copyLegacyProjects;
  $("importProjects").onclick=()=>$("backupFile").click();
  $("backupFile").addEventListener("change",async e=>{try{await importProjects(e.target.files?.[0])}finally{e.target.value=""}});
  translate();showPage("dashboardPage");
