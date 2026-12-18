@@ -139,13 +139,95 @@ function renderProjects(){
  }catch{const p=document.createElement("p");p.className="notice";p.textContent=tr("تعذر قراءة البيانات المحفوظة. لم تُمسح.","Unable to read saved data. It has not been cleared.");container.append(p)}
 }
 function resetProject(){if(!confirm(tr("بدء مشروع جديد يستبدل الحسابات غير المحفوظة. متابعة؟","Start a new project and discard unsaved calculations?")))return;editingId=null;devices=[];$("projectName").value="";applySettings();renderDevices();renderResults();showPage("devicesPage")}
-function printReport(){
- if(!renderResults())return;
- const pages=[...document.querySelectorAll("[data-page]")],states=pages.map(p=>p.hidden);
- pages.forEach(p=>p.hidden=p.id==="projectsPage");
- function restore(){pages.forEach((p,i)=>p.hidden=states[i])}
- try{window.print()}finally{restore()}
+function backupOptions(){return {countries:countries.map(c=>c[0]),currencies,libraryLength:library.length}}
+function backupStatus(message){$("backupStatus").textContent=message}
+function exportProjects(){
+ try{
+  const projects=getProjects();
+  if(!projects.length){backupStatus(tr("احفظ مشروعاً أولاً.","Save a project first."));return}
+  const data=SolarBackup.encode(projects,backupOptions());
+  const blob=new Blob([data],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="Kanan-Solar-Pro-Backup-"+new Date().toISOString().slice(0,10)+".json";a.hidden=true;
+  document.body.append(a);
+  try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+  backupStatus(tr("تم طلب تنزيل النسخة الاحتياطية. تحقق من مجلد التنزيلات.","Backup download requested. Check your Downloads folder."));
+ }catch{backupStatus(tr("تعذر إنشاء النسخة: افحص بيانات المشاريع أو عددها أو المساحة المتاحة.","Unable to create backup: check saved project data, count or available space."))}
 }
+async function importProjects(file){
+ if(!file)return;
+ try{
+  if(file.size>SolarBackup.MAX_BYTES){backupStatus(tr("حجم الملف يتجاوز 5 MB.","The file exceeds 5 MB."));return}
+  const incoming=SolarBackup.decode(await file.text(),backupOptions()),merged=SolarBackup.merge(getProjects(),incoming);
+  if(!merged.added){backupStatus(tr("لا توجد مشاريع جديدة للاستيراد. المكررة: ","No new projects to import. Duplicates: ")+merged.skipped);return}
+  if(!confirm(tr("إضافة "+merged.added+" مشروع/مشاريع دون استبدال المحفوظة؟","Add "+merged.added+" project(s) without replacing existing projects?"))){backupStatus(tr("تم إلغاء الاستيراد.","Import cancelled."));return}
+  localStorage.setItem(KEY,JSON.stringify(merged.projects));renderProjects();
+  backupStatus(tr("تم الاستيراد: ","Imported: ")+merged.added+tr(" · المكررة: "," · Duplicates skipped: ")+merged.skipped);
+ }catch{backupStatus(tr("تعذر الاستيراد: ملف غير صالح أو مساحة غير كافية. لم تُمسح المشاريع.","Import failed: invalid file or insufficient space. Existing projects were not cleared."))}
+}
+function paperElement(tag,content,className){const e=document.createElement(tag);if(content!==undefined)e.textContent=content;if(className)e.className=className;return e}
+function paperTable(headers,rows){
+ const table=paperElement("table"),head=paperElement("thead"),hr=paperElement("tr"),body=paperElement("tbody");
+ for(const h of headers){const th=paperElement("th",h);th.scope="col";hr.append(th)}
+ head.append(hr);
+ for(const row of rows){const trEl=paperElement("tr");for(const val of row)trEl.append(paperElement("td",val));body.append(trEl)}
+ table.append(head,body);return table;
+}
+function paperPair(heading,rows){
+ const block=paperElement("div");block.append(paperElement("h2",heading),paperTable([tr("البند","Item"),tr("القيمة","Value")],rows));return block;
+}
+function buildPaperReport(r){
+ const report=$("paperReport");report.replaceChildren();report.dir=lang==="ar"?"rtl":"ltr";report.lang=lang;
+ if(!r){report.append(paperElement("h2",tr("أكمل الحقول الرقمية بالقيم الصحيحة.","Complete the numeric fields with valid values.")));return}
+ const s=readSettings(),header=paperElement("div",undefined,"paper-header"),icon=document.createElement("img"),title=paperElement("div");
+ icon.src="./icon-192.png";icon.alt="";
+ title.append(paperElement("h1","Kanan Solar Pro V3.1"),paperElement("p",tr("تقرير دراسة الطاقة (تقديري)","Energy planning report (estimate)")));
+ const name=$("projectName").value.trim();
+ title.append(paperElement("p",tr("المشروع: ","Project: ")+(name||tr("غير مسمى","Untitled"))+" · "+new Date().toLocaleDateString(lang==="ar"?"ar":"en")));header.append(icon,title);report.append(header);
+ const metricData=[
+  [tr("الاستهلاك اليومي","Daily consumption"),unit(r.daily,"kWh")],
+  [tr("الاستهلاك الشهري (30 يوم)","Monthly (30 days)"),unit(r.monthly,"kWh")],
+  [tr("الاستهلاك السنوي (365 يوم)","Annual (365 days)"),unit(r.yearly,"kWh")],
+  [tr("عدد الأجهزة","Appliance quantity"),fmt(r.deviceCount,0)],
+  [tr("إجمالي قدرة الأجهزة","Connected load"),unit(r.connectedLoad,"kW")],
+  [tr("الإنتاج المقارن اليومي","Comparison daily production"),unit(r.production,"kWh")]
+ ];
+ const metrics=paperElement("div",undefined,"paper-metrics");
+ for(const [label,value] of metricData){const card=paperElement("div",undefined,"paper-metric");card.append(paperElement("div",label),paperElement("strong",value));metrics.append(card)}
+ report.append(metrics,paperElement("h2",tr("الأجهزة المدخلة","Appliances")));
+ const deviceRows=devices.map(d=>[deviceName(d)||tr("جهاز","Appliance"),fmt(d.watts,2),fmt(d.qty,0),fmt(d.hours,2),fmt(d.watts*d.qty*d.hours/1000,2)]);
+ if(deviceRows.length)report.append(paperTable([tr("الجهاز","Appliance"),"W",tr("العدد","Qty"),tr("ساعات/يوم","h/day"),"kWh/day"],deviceRows));else report.append(paperElement("p",tr("لا توجد أجهزة.","No appliances.")));
+ const results=[
+  [tr("القدرة الشمسية النظرية","Theoretical solar capacity"),unit(r.theoreticalSolar,"kWp")],
+  [tr("عدد الألواح النظري","Theoretical panel count"),fmt(r.panelCount,0)],
+  [tr("القدرة الاسمية المحسوبة","Rounded array capacity"),unit(r.roundedPV,"kWp")],
+  [tr("التخزين الاسمي النظري","Theoretical nominal storage"),unit(r.batteryCapacity,"kWh")],
+  [tr("قدرة حمل الانفرتر المرجعية","Reference inverter load"),unit(r.inverterReference,"kW")],
+  [tr("نسبة الطاقة اليومية","Daily energy ratio"),unit(r.coverage,"%",1)]
+ ];
+ const assumptions=[
+  [tr("ساعات الشمس المكافئة","Peak sun hours"),fmt(s.sunHours,2)+" h"],
+  [tr("معامل الأداء","Performance factor"),fmt(s.efficiency,1)+"%"],
+  [tr("قدرة اللوح الافتراضية","Assumed panel rating"),fmt(s.panelWatts,0)+" W"],
+  [tr("مصفوفة المقارنة","Comparison array"),unit(s.solarCapacity,"kWp")],
+  [tr("مدة الاحتياط / النسبة","Backup days / share"),fmt(s.backupDays,1)+" / "+fmt(s.backupShare,1)+"%"],
+  [tr("الطاقة المتاحة / كفاءة التوصيل","Usable / delivery efficiency"),fmt(s.usablePercent,1)+"% / "+fmt(s.deliveryEff,1)+"%"],
+  [tr("هامش الحمل","Load margin"),fmt(s.loadMargin,1)+"%"],
+  [tr("المعيار المحدد (وصفي)","Selected standard (descriptive)"),s.voltage+" V / "+s.frequency+" Hz"]
+ ];
+ const grid=paperElement("div",undefined,"paper-grid");grid.append(paperPair(tr("نتائج نظرية أولية","Preliminary theoretical results"),results),paperPair(tr("افتراضات الحساب","Calculation assumptions"),assumptions));report.append(grid);
+ const c= countries.find(x=>x[0]===s.country),country=c?c[lang==="ar"?1:2]:s.country;
+ report.append(paperPair(tr("سيناريو التكلفة","Cost scenario"),[
+  [tr("الدولة / العملة","Country / currency"),country+" / "+s.currency],
+  [tr("السعر المدخل لكل kWh","Entered price per kWh"),unit(s.tariff,s.currency,4)],
+  [tr("التكلفة الشهرية / السنوية","Monthly / annual cost"),unit(r.monthlyCost,s.currency)+" / "+unit(r.yearlyCost,s.currency)],
+  [tr("تكلفة المشروع المدخلة","Entered project cost"),unit(r.totalCost,s.currency)],
+  [tr("الحد النظري للتوفير السنوي","Theoretical annual savings ceiling"),unit(r.savings,s.currency)],
+  [tr("الاسترداد النظري المبسط","Simplified theoretical payback"),unit(r.payback,tr("سنة","years"))]
+ ]));
+ report.append(paperElement("p",tr("للتخطيط والتعلم فقط. النتائج ليست مواصفات معدات أو ضماناً لتغطية الأحمال. تعتمد على افتراضات الموقع والموسم والاستخدام. لا تعتمد عليها للشراء أو التركيب؛ يجب مراجعة مختص مؤهل. سيناريو التكلفة يستبعد الرسوم والصيانة والتمويل وتوقيت الاستهلاك.","For planning and learning only. Results are not equipment specifications or a load-coverage guarantee. They depend on site, season and use assumptions. Do not use them for purchasing or installation; consult a qualified professional. The cost scenario excludes fees, maintenance, financing and timing."),"paper-note"));
+}
+function printReport(){const r=renderResults();if(!r)return;buildPaperReport(r);window.print()}
+window.addEventListener("beforeprint",()=>buildPaperReport(renderResults()));
 document.addEventListener("DOMContentLoaded",()=>{
  try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");lang=p.lang==="en"?"en":"ar";dark=Boolean(p.dark)}catch{}
  document.body.classList.toggle("dark",dark);
@@ -162,6 +244,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  Object.keys(defaults).forEach(id=>$(id).addEventListener("input",renderResults));
  $("country").addEventListener("change",()=>{const c=countries.find(x=>x[0]===$("country").value);if(c)$("currency").value=c[3];renderResults()});
  $("saveProject").onclick=saveProject;$("newProject").onclick=resetProject;$("printReport").onclick=printReport;
+ $("exportProjects").onclick=exportProjects;
+ $("importProjects").onclick=()=>$("backupFile").click();
+ $("backupFile").addEventListener("change",async e=>{try{await importProjects(e.target.files?.[0])}finally{e.target.value=""}});
  translate();showPage("dashboardPage");
  if("serviceWorker" in navigator&&["http:","https:"].includes(location.protocol))navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Offline cache unavailable",e));
 });

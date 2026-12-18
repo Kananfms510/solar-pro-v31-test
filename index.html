@@ -9,6 +9,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="./style.css">
 <script src="./calculator.js" defer></script>
+<script src="./project-backup.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -124,8 +125,15 @@
  <div class="actions"><button id="saveProject" class="primary" data-ar="حفظ المشروع" data-en="Save project">حفظ المشروع</button><button id="newProject" data-ar="مشروع جديد" data-en="New project">مشروع جديد</button></div>
  <p class="muted" data-ar="يحفظ التطبيق المشاريع محلياً على نفس الجهاز. لا توجد مزامنة سحابية." data-en="Projects are stored locally on this device. There is no cloud sync.">المشاريع محفوظة محلياً.</p></div>
  <div class="card"><h2 data-ar="المشاريع المحفوظة" data-en="Saved projects">المشاريع المحفوظة</h2><div id="projects"></div></div>
+ <div class="card"><h2 data-ar="النسخ الاحتياطي" data-en="Project backup">النسخ الاحتياطي</h2>
+   <div class="actions backup-actions"><button type="button" id="exportProjects" class="primary" data-ar="تصدير المشاريع (JSON)" data-en="Export projects (JSON)">تصدير المشاريع (JSON)</button><button type="button" id="importProjects" data-ar="استيراد المشاريع" data-en="Import projects">استيراد المشاريع</button></div>
+   <input type="file" id="backupFile" accept=".json,application/json" hidden>
+   <p class="muted" data-ar="يحتوي الملف على المشاريع المحفوظة فقط. الاستيراد يضيف المشاريع الجديدة ويتجاهل المكررة دون حذف بياناتك. احتفظ بالملف في مكان خاص." data-en="The file contains saved projects only. Import adds new projects and skips duplicates without deleting existing data. Store the file privately.">يحتوي الملف على المشاريع المحفوظة فقط. الاستيراد يضيف المشاريع الجديدة ويتجاهل المكررة دون حذف بياناتك. احتفظ بالملف في مكان خاص.</p>
+   <p id="backupStatus" role="status" aria-live="polite"></p>
+ </div>
 </section>
 </main>
+<section id="paperReport" class="paper-report"></section>
 <footer><a href="./privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy policy">سياسة الخصوصية</a><span>Kanan Solar Pro · V3.1 Test</span></footer>
 <script>
 (function(){

@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="kanan-v31-sandbox-cache-2";
-const ASSETS=["./index.html","./style.css","./calculator.js","./app.js","./manifest.json","./privacy.html","./icon-192.png","./icon-512.png","./cover-v31.png"];
+const CACHE="kanan-v31-sandbox-cache-3";
+const ASSETS=["./index.html","./style.css","./calculator.js","./app.js","./manifest.json","./privacy.html","./icon-192.png","./icon-512.png","./cover-v31.png","./project-backup.js"];
 const urls=ASSETS.map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);await cache.addAll(urls.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting()
