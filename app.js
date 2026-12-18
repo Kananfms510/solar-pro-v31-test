@@ -164,6 +164,12 @@ async function importProjects(file){
   backupStatus(tr("تم الاستيراد: ","Imported: ")+merged.added+tr(" · المكررة: "," · Duplicates skipped: ")+merged.skipped);
  }catch{backupStatus(tr("تعذر الاستيراد: ملف غير صالح أو مساحة غير كافية. لم تُمسح المشاريع.","Import failed: invalid file or insufficient space. Existing projects were not cleared."))}
 }
+// Preload one persistent print logo; do not recreate the image in beforeprint.
+const paperLogo=document.createElement("img");
+paperLogo.alt="";
+paperLogo.onload=()=>{paperLogo.hidden=false};
+paperLogo.onerror=()=>{paperLogo.hidden=true};
+paperLogo.src="./icon-192.png";
 function paperElement(tag,content,className){const e=document.createElement(tag);if(content!==undefined)e.textContent=content;if(className)e.className=className;return e}
 function paperTable(headers,rows){
  const table=paperElement("table"),head=paperElement("thead"),hr=paperElement("tr"),body=paperElement("tbody");
@@ -178,8 +184,7 @@ function paperPair(heading,rows){
 function buildPaperReport(r){
  const report=$("paperReport");report.replaceChildren();report.dir=lang==="ar"?"rtl":"ltr";report.lang=lang;
  if(!r){report.append(paperElement("h2",tr("أكمل الحقول الرقمية بالقيم الصحيحة.","Complete the numeric fields with valid values.")));return}
- const s=readSettings(),header=paperElement("div",undefined,"paper-header"),icon=document.createElement("img"),title=paperElement("div");
- icon.src="./icon-192.png";icon.alt="";
+ const s=readSettings(),header=paperElement("div",undefined,"paper-header"),icon=paperLogo,title=paperElement("div");
  title.append(paperElement("h1","Kanan Solar Pro V3.1"),paperElement("p",tr("تقرير دراسة الطاقة (تقديري)","Energy planning report (estimate)")));
  const name=$("projectName").value.trim();
  title.append(paperElement("p",tr("المشروع: ","Project: ")+(name||tr("غير مسمى","Untitled"))+" · "+new Date().toLocaleDateString(lang==="ar"?"ar":"en")));header.append(icon,title);report.append(header);
@@ -227,7 +232,11 @@ function buildPaperReport(r){
  ]));
 
 }
-function printReport(){const r=renderResults();if(!r)return;buildPaperReport(r);window.print()}
+async function printReport(){
+ const r=renderResults();if(!r)return;buildPaperReport(r);
+ if(!paperLogo.complete||!paperLogo.naturalWidth){try{await paperLogo.decode()}catch{paperLogo.hidden=true}}
+ window.print();
+}
 window.addEventListener("beforeprint",()=>buildPaperReport(renderResults()));
 document.addEventListener("DOMContentLoaded",()=>{
  try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");lang=p.lang==="en"?"en":"ar";dark=Boolean(p.dark)}catch{}
