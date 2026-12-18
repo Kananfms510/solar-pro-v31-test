@@ -16,3 +16,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;gap:15px;padding:18px;
 @media(max-width:560px){header{padding:13px 15px;gap:8px}.brand img{width:48px;height:48px}.toolbar button{font-size:13px;min-height:36px;padding:6px 10px}.card,.hero{padding:15px}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.overview .metric:last-child{grid-column:1/-1}.device .fields label{font-size:12px}main{padding:10px 12px 24px}}
 @media(max-width:350px){.overview,.fields{grid-template-columns:1fr}.device .fields{grid-template-columns:1fr}}
 @media print{body{--bg:#fff;--card:#fff;--text:#111;--muted:#333;--border:#ddd;--green:#174f35;background:white;color:#111}.toolbar,.navigation,button,#status,footer,#projectsPage{display:none!important}header{background:white;color:#111;border:0;padding:0}.brand h1,.brand p{color:#111}main{max-width:none;padding:0}.card,.hero{box-shadow:none;border:1px solid #ddd;break-inside:avoid;background:white;color:#111}.hero-top,.hero-value,.metrics output,.metrics span{color:#111}.metrics>div{border:1px solid #ddd}.metric output{color:#111!important}input,select{border:0;padding:2px;min-height:0;margin:3px 0}a{color:#111}}
+
+/* Standalone cover: no change to the application background or typography. */
+.brand-cover{margin:0 0 16px;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)}
+.cover-viewport{overflow:auto;direction:ltr;background:#102b26}
+.cover-viewport img{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
+.cover-viewport.enlarged img{width:max(100%,980px)}
+.brand-cover figcaption{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 10px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.brand-cover figcaption button{font-size:12px;min-height:36px;padding:5px 10px}
+@media print{.brand-cover{display:none!important}}
